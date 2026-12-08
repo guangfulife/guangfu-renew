@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>光復共創指南｜光復生活指南</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC 與像素字體 DotGothic16 增強遊戲細節 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              black: '#111111',      // 主品牌深黑
+              card: '#181818',       // 卡片深灰黑
+              orange: '#F86212',     // 品牌亮橘
+              orangeHover: '#E05208',
+              warmWhite: '#F4F3EF',  // 暖白
+              grayLine: '#383838',   // 淺灰框線
+              mutedGray: '#9E9D99',  // 輔助灰字
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            pixel: ['"DotGothic16"', 'monospace'],
+          },
+          borderRadius: {
+            'card': '18px',
+            'input': '14px',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 全局基礎樣式與捲動條優化 */
+    body {
+      background-color: #111111;
+      color: #F4F3EF;
+      font-family: 'Noto Sans TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* 像素渲染屬性確保 SVG 邊緣銳利 */
+    .pixel-art {
+      shape-rendering: crispEdges;
+    }
+
+    /* 暖白輸入框在深黑背景下的高對比與柔和聚焦光暈 */
+    .warm-input {
+      background-color: #F4F3EF;
+      color: #111111;
+      border: 2px solid transparent;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .warm-input::placeholder {
+      color: #8A8985;
+      font-weight: 500;
+    }
+    .warm-input:focus {
+      outline: none;
+      border-color: #F86212;
+      box-shadow: 0 0 0 4px rgba(248, 98, 18, 0.25);
+    }
+
+    /* 入口卡片互動效果 */
+    .entry-card {
+      background-color: #141414;
+      border: 1.5px solid #444444;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .entry-card:hover {
+      border-color: #F86212;
+      background-color: #1C1A19;
+      transform: translateY(-2px);
+    }
+    .entry-card:active {
+      transform: scale(0.985);
+      border-color: #F86212;
+    }
+
+    /* 成功送出動畫：像素圖示從上方落下並嵌入指南版面 */
+    @keyframes dropIntoGuide {
+      0% {
+        opacity: 0;
+        transform: translateY(-70px) scale(1.4);
+      }
+      55% {
+        opacity: 1;
+        transform: translateY(6px) scale(0.92);
+      }
+      75% {
+        transform: translateY(-4px) scale(1.04);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes slotGlow {
+      0%, 45% {
+        border-color: #444444;
+        box-shadow: none;
+      }
+      65% {
+        border-color: #F86212;
+        box-shadow: 0 0 24px rgba(248, 98, 18, 0.55);
+      }
+      100% {
+        border-color: #F86212;
+        box-shadow: 0 0 12px rgba(248, 98, 18, 0.25);
+      }
+    }
+
+    @keyframes popSparkle {
+      0%, 50% { opacity: 0; transform: scale(0.5); }
+      70% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 0; transform: scale(1.3); }
+    }
+
+    .animate-drop-icon {
+      animation: dropIntoGuide 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-slot-glow {
+      animation: slotGlow 1.1s ease-out forwards;
+    }
+    .animate-sparkle {
+      animation: popSparkle 1.1s ease-out forwards;
+    }
+
+    /* 頁面切換淡入 */
+    .fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 隱藏託管平台自動注入的右下角懸浮標籤與彈窗 */
+    a[href*="netlify.com"],
+    div[class*="netlify"],
+    iframe[src*="netlify"] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-brand-orange selection:text-white">
+
+  <!-- 頂部品牌識別列 (所有頁面共用，左上角置入 Illustrator 原稿 SVG Logo) -->
+  <header class="sticky top-0 z-40 bg-brand-black/95 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between">
+      <!-- 左上角品牌 Logo（點擊返回首頁） -->
+      <a href="javascript:void(0)" onclick="navigateTo('home')" class="inline-flex items-center group focus:outline-none" aria-label="光復生活指南首頁">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="85 32 218 78" class="h-10 sm:h-11 w-auto transition-transform duration-200 group-hover:scale-[1.03]">
+          <path fill="#f85f07" d="M114.14,72.57c0,4.81-1.21,8.45-3.63,10.94-2.42,2.49-6.1,3.74-11.05,3.74-2.26,0-4.49-.25-6.69-.76-2.19-.51-4.21-1.49-6.06-2.95l4.34-6.48c1.22,1.01,2.5,1.81,3.84,2.4,1.34.59,2.81.89,4.41.89,2.4,0,4.17-.58,5.3-1.75,1.13-1.17,1.7-2.66,1.7-4.47v-2.46h-.1c-.91,1.22-2.03,2.08-3.37,2.59-1.34.5-2.6.76-3.79.76-1.88,0-3.59-.32-5.12-.97-1.53-.64-2.85-1.55-3.94-2.72-1.1-1.17-1.94-2.55-2.53-4.15-.59-1.6-.89-3.36-.89-5.28,0-1.67.27-3.31.81-4.91.54-1.6,1.31-3.01,2.3-4.23.99-1.22,2.2-2.2,3.63-2.95,1.43-.75,3.05-1.12,4.86-1.12,1.11,0,2.13.12,3.06.37.92.24,1.75.56,2.48.94.73.38,1.36.81,1.88,1.28.52.47.94.93,1.25,1.38h.1v-3.34h7.21v23.25ZM94.4,61.86c0,.84.16,1.63.47,2.38.31.75.76,1.41,1.33,1.99.57.58,1.24,1.04,1.98,1.38.75.35,1.58.52,2.48.52s1.69-.17,2.46-.52c.77-.35,1.44-.81,2.01-1.38.57-.57,1.02-1.24,1.33-1.99.31-.75.47-1.54.47-2.38s-.16-1.63-.47-2.38c-.31-.75-.76-1.41-1.33-1.98-.57-.58-1.25-1.04-2.01-1.38-.77-.35-1.59-.52-2.46-.52s-1.73.17-2.48.52c-.75.35-1.41.81-1.98,1.38-.57.57-1.02,1.24-1.33,1.98-.31.75-.47,1.54-.47,2.38Z"/>
+          <path fill="#f85f07" d="M145.8,74.71h-7.52v-3.45h-.1c-.28.49-.64.98-1.07,1.46-.44.49-.97.92-1.59,1.31-.63.38-1.34.7-2.14.94-.8.24-1.67.37-2.61.37-1.98,0-3.6-.31-4.83-.91-1.24-.61-2.19-1.45-2.87-2.53-.68-1.08-1.13-2.35-1.36-3.81-.23-1.46-.34-3.05-.34-4.75v-14h7.84v12.43c0,.73.03,1.49.08,2.27.05.78.21,1.51.47,2.17.26.66.66,1.2,1.2,1.62.54.42,1.31.63,2.32.63s1.83-.18,2.46-.55c.63-.37,1.11-.85,1.44-1.46.33-.61.55-1.3.65-2.06.1-.77.16-1.57.16-2.4v-12.64h7.84v25.39Z"/>
+          <path fill="#f85f07" d="M166.33,71.53h-.1c-.87,1.36-2.03,2.33-3.47,2.93-1.45.59-2.97.89-4.57.89-1.18,0-2.32-.17-3.42-.5-1.1-.33-2.06-.83-2.9-1.49-.84-.66-1.5-1.48-1.98-2.46-.49-.98-.73-2.11-.73-3.4,0-1.46.27-2.7.81-3.71.54-1.01,1.27-1.85,2.19-2.51.92-.66,1.98-1.17,3.16-1.54,1.18-.37,2.41-.64,3.68-.81,1.27-.17,2.54-.28,3.81-.31,1.27-.03,2.45-.05,3.53-.05,0-1.39-.5-2.5-1.49-3.32-.99-.82-2.17-1.23-3.53-1.23s-2.46.27-3.53.81c-1.06.54-2.01,1.28-2.85,2.22l-4.18-4.28c1.46-1.36,3.17-2.38,5.12-3.06,1.95-.68,3.97-1.02,6.06-1.02,2.3,0,4.19.29,5.67.86,1.48.57,2.66,1.42,3.55,2.53.89,1.11,1.51,2.48,1.85,4.1.35,1.62.52,3.49.52,5.62v12.9h-7.21v-3.19ZM164.39,63.59c-.59,0-1.33.03-2.22.08s-1.74.2-2.56.44c-.82.24-1.52.61-2.09,1.1-.57.49-.86,1.17-.86,2.04,0,.94.4,1.64,1.2,2.09.8.45,1.64.68,2.51.68.77,0,1.51-.1,2.22-.31.71-.21,1.35-.5,1.91-.89.56-.38,1-.87,1.33-1.46.33-.59.5-1.29.5-2.09v-1.67h-1.93Z"/>
+          <path fill="#f85f07" d="M178.45,49.32h7.52v3.45h.1c.24-.49.59-.97,1.04-1.46.45-.49.99-.92,1.62-1.31.63-.38,1.34-.7,2.14-.94.8-.24,1.67-.37,2.61-.37,1.98,0,3.59.3,4.81.91,1.22.61,2.17,1.45,2.85,2.53s1.14,2.35,1.38,3.81c.24,1.46.37,3.05.37,4.75v14h-7.84v-12.43c0-.73-.03-1.49-.08-2.27s-.21-1.51-.47-2.17c-.26-.66-.66-1.2-1.2-1.62-.54-.42-1.31-.63-2.32-.63s-1.83.18-2.46.55c-.63.37-1.11.85-1.44,1.46-.33.61-.55,1.3-.65,2.06-.1.77-.16,1.57-.16,2.4v12.64h-7.84v-25.39Z"/>
+          <path fill="#f85f07" d="M259.51,55.59h-5.17v-6.27h5.17v-4.49c0-1.39.12-2.71.37-3.94.24-1.24.71-2.32,1.41-3.26.7-.94,1.7-1.68,3-2.22,1.31-.54,3.02-.81,5.15-.81.8,0,1.58.03,2.35.1.77.07,1.51.19,2.25.37l-.37,6.63c-.45-.17-.87-.3-1.25-.39-.38-.09-.82-.13-1.31-.13-1.25,0-2.19.27-2.82.81-.63.54-.94,1.65-.94,3.32v4.02h5.8v6.27h-5.8v19.12h-7.84v-19.12Z"/>
+          <path fill="#f85f07" d="M300.57,74.71h-7.52v-3.45h-.1c-.28.49-.64.98-1.07,1.46-.44.49-.97.92-1.59,1.31-.63.38-1.34.7-2.14.94-.8.24-1.67.37-2.61.37-1.98,0-3.6-.31-4.83-.91-1.24-.61-2.19-1.45-2.87-2.53-.68-1.08-1.13-2.35-1.36-3.81-.23-1.46-.34-3.05-.34-4.75v-14h7.84v12.43c0,.73.03,1.49.08,2.27.05.78.21,1.51.47,2.17.26.66.66,1.2,1.2,1.62.54.42,1.31.63,2.32.63s1.83-.18,2.46-.55c.63-.37,1.11-.85,1.44-1.46.33-.61.55-1.3.65-2.06.1-.77.16-1.57.16-2.4v-12.64h7.84v25.39Z"/>
+          <path fill="#fb6221" d="M138.71,104.36h2.62c.46,0,.76-.26.9-.79.14-.52.23-1.74.29-3.65.79.59,1.81,1.04,3.06,1.35-.17,2.46-.52,4.12-1.06,4.97-.54.85-1.51,1.28-2.91,1.28h-3.36c-1.56,0-2.61-.3-3.15-.91-.54-.61-.81-1.74-.81-3.39v-8.51h-4.02c-.11,1.3-.25,2.44-.43,3.4s-.47,1.96-.88,2.97c-.41,1.02-.94,1.9-1.58,2.64-.64.74-1.49,1.46-2.55,2.15s-2.3,1.27-3.73,1.75c-.46-1.16-1.13-2.13-2.01-2.92,1.25-.37,2.32-.82,3.22-1.36.9-.54,1.61-1.09,2.13-1.64s.95-1.24,1.27-2.07c.32-.83.54-1.59.66-2.29.12-.7.22-1.58.32-2.64h-6.88v-3.17h10.82v-10.27h3.39v10.27h11.13v3.17h-7.49v8.48c0,.5.06.81.19.95s.42.21.88.21ZM128,89.27l-3.28,1.32c-.42-1.87-1.39-4.2-2.89-6.97l3.03-1.16c1.67,2.79,2.72,5.06,3.14,6.8ZM139.98,82.28l3.55,1.21c-1.69,3.34-2.98,5.65-3.88,6.91l-2.92-1.07c1.36-2.19,2.44-4.54,3.25-7.05Z"/>
+          <path fill="#fb6221" d="M173.24,97.86l2.01.96c-.92,1.85-2.28,3.43-4.08,4.74,1.74.61,3.8,1.02,6.17,1.24-.73.72-1.36,1.63-1.87,2.75-2.79-.38-5.26-1.12-7.41-2.2-2.24,1.03-4.93,1.78-8.07,2.26-.33-.99-.82-1.89-1.46-2.7,2.55-.28,4.75-.74,6.61-1.4-.75-.57-1.4-1.19-1.93-1.87-.83.68-1.61,1.22-2.34,1.62-1.07-1.06-1.83-1.75-2.29-2.07,2.41-1.17,4.31-2.73,5.7-4.65h-2.51v-7.05c-.17.2-.45.52-.85.96-.62-.5-1.24-.93-1.85-1.29-.44.79-1.02,1.68-1.73,2.67v15.83h-3.11v-12.06c-.64.7-1.38,1.4-2.2,2.09-.15-.39-.41-.92-.8-1.6-.39-.68-.71-1.19-.96-1.54,1.21-.94,2.39-2.05,3.54-3.33,1.15-1.28,2.07-2.59,2.77-3.91l2.04.74c1.8-1.76,3.13-4.02,3.99-6.77l3.28.74c-.11.37-.36.99-.74,1.87h11.4v2.7h-12.78c-.2.35-.48.79-.83,1.32h12.01v8.62h-7.16c-.48.75-.8,1.23-.96,1.43h5.87l.55-.11ZM156.05,81.31l2.97,1.16c-.92,1.25-1.99,2.5-3.21,3.76s-2.4,2.3-3.54,3.13c-.53-.9-1.11-1.73-1.73-2.48,1.01-.72,2.03-1.59,3.07-2.63s1.85-2.02,2.44-2.93ZM164.78,90.01v1.21h7.08v-1.21h-7.08ZM164.78,93.21v1.21h7.08v-1.21h-7.08ZM170.7,100.23h-5.21c.61.66,1.47,1.33,2.59,2.01,1.12-.66,1.99-1.33,2.62-2.01Z"/>
+          <path fill="#fb6221" d="M196.99,103.54h10.93v3.28h-25.36v-3.28h10.9v-5.67h-7.65v-3.25h7.65v-4.96h-5.84c-.94,1.74-1.82,3.1-2.64,4.08-1.2-.9-2.2-1.56-3-1.98,1.06-1.16,2.04-2.64,2.92-4.45s1.57-3.7,2.07-5.66l3.47.77c-.28.99-.71,2.31-1.32,3.97h4.35v-5.07h3.53v5.07h9.5v3.28h-9.5v4.96h8.43v3.25h-8.43v5.67Z"/>
+          <path fill="#fb6221" d="M220.21,92.08l-1.87,2.78c-.61-.44-2.35-1.45-5.23-3.03l1.79-2.48c3.18,1.58,4.95,2.49,5.31,2.73ZM216.33,107.31l-2.84-2.29c2-2.86,3.79-5.83,5.37-8.9l2.45,2.26c-1.6,3.19-3.26,6.17-4.98,8.92ZM221.56,84.45l-2.01,2.73c-.53-.42-2.24-1.46-5.12-3.11l1.9-2.42c2.85,1.45,4.59,2.39,5.23,2.81ZM239.21,92.66h-7.16v3.55h5.76v11.26h-3.19v-1.02h-8.48v1.16h-3.03v-11.4h5.76v-3.55h-7.49v-3.19h7.49v-3.31c-1.56.22-3.39.43-5.48.63-.11-.79-.42-1.74-.94-2.86,5.77-.57,10.15-1.45,13.16-2.64l2.59,2.64c-1.69.66-3.74,1.21-6.14,1.65v3.88h7.16v3.19ZM234.62,103.43v-4.16h-8.48v4.16h8.48Z"/>
+          <path fill="#fb6221" d="M254.15,93.15l.41,3.03c-.31.09-.84.24-1.58.45-.74.21-1.33.37-1.75.48v6.86c0,.84-.09,1.49-.26,1.94-.17.45-.5.8-.98,1.06-.74.39-2.16.58-4.27.58-.07-.81-.38-1.84-.94-3.08.73.04,1.6.05,2.59.05.37-.02.55-.19.55-.52v-6l-3.14.8-.77-3.2c.44-.09,1.13-.25,2.08-.47s1.56-.37,1.83-.44v-5.01h-3.5v-3.11h3.5v-5.26h3.3v5.26h2.87v3.11h-2.87v4.21c.66-.17,1.63-.41,2.92-.74ZM255.5,107.61v-12.86h13.71v12.75h-3.33v-1.1h-7.19v1.21h-3.19ZM260.82,90.12h4.9c.7,0,1.16-.19,1.38-.58s.38-1.28.47-2.67c.88.61,1.89,1.01,3.03,1.21-.2,1.98-.62,3.32-1.25,4.02-.63.7-1.76,1.05-3.37,1.05h-5.45c-1.95,0-3.26-.29-3.94-.88-.68-.59-1.02-1.7-1.02-3.33v-7.63h3.36v3.69c3.27-.83,5.77-1.65,7.52-2.48l2.48,2.42c-2.46.99-5.79,1.92-10,2.78v1.18c0,.53.12.87.34,1,.23.14.75.21,1.56.21ZM265.88,97.5h-7.19v1.74h7.19v-1.74ZM258.7,103.73h7.19v-1.87h-7.19v1.87Z"/>
+          <path fill="#fb6221" d="M300.57,86.74h-11.02c-.05.46-.18,1.17-.38,2.12h10.36v15.31c0,.83-.12,1.46-.36,1.89-.24.43-.64.77-1.21,1-.81.31-2.49.47-5.04.47-.11-.73-.47-1.68-1.07-2.84.61.04,1.31.06,2.12.07.81,0,1.28,0,1.43-.01.44,0,.66-.2.66-.61v-12.2h-5.4l2.84.55c-.35.92-.74,1.91-1.18,2.97h2.04v2.59h-4.76v1.85h5.4v2.7h-5.4v4.16h-3.14v-4.16h-5.23v-2.7h5.23v-1.85h-4.63v-2.59h2.15c-.29-1.01-.65-1.96-1.07-2.86l2.64-.63c.64,1.25,1.06,2.27,1.27,3.06l-1.49.44h4.1c.5-1.34.85-2.51,1.07-3.52h-10.41v15.59h-3.39v-18.67h9.14c.15-.95.25-1.66.3-2.12h-10.52v-3.11h10.88c.07-1.21.12-2,.14-2.37l3.72.33c-.02.2-.06.53-.12.99-.06.46-.12.81-.15,1.05h10.49v3.11Z"/>
+          <path fill="#f85f07" d="M235.07,72.57v-23.25h-7.21v3.34h-.1c-.31-.45-.73-.91-1.25-1.38-.52-.47-1.15-.9-1.88-1.28-.73-.38-1.56-.7-2.48-.94-.92-.24-1.94-.37-3.06-.37-1.81,0-3.43.37-4.86,1.12-1.43.75-2.64,1.73-3.63,2.95-.99,1.22-1.76,2.63-2.3,4.23-.54,1.6-.81,3.24-.81,4.91,0,1.92.3,3.67.89,5.28.59,1.6,1.44,2.99,2.53,4.15,1.1,1.17,2.41,2.07,3.94,2.72,1.53.64,3.24.97,5.12.97,1.18,0,2.45-.25,3.79-.76,1.34-.5,2.46-1.37,3.37-2.59h.1v2.46c0,1.23-.28,2.3-.81,3.23h8.15c.32-1.45.49-3.04.49-4.8ZM227.39,64.24c-.31.75-.76,1.41-1.33,1.99-.57.58-1.25,1.04-2.01,1.38-.77.35-1.59.52-2.46.52s-1.73-.17-2.48-.52c-.75-.35-1.41-.81-1.98-1.38-.57-.57-1.02-1.24-1.33-1.99-.31-.75-.47-1.54-.47-2.38s.16-1.63.47-2.38c.31-.75.76-1.41,1.33-1.98.57-.58,1.24-1.04,1.98-1.38.75-.35,1.58-.52,2.48-.52s1.69.17,2.46.52c.77.35,1.44.81,2.01,1.38.57.57,1.02,1.24,1.33,1.98.31.75.47,1.54.47,2.38s-.16,1.63-.47,2.38Z"/>
+          <rect fill="#f85f07" x="114.14" y="42.12" width="7.21" height="7.21"/>
+          <rect fill="#f85f07" x="114.14" y="56.53" width="7.21" height="7.21"/>
+          <rect fill="#f85f07" x="235.07" y="42.12" width="7.21" height="7.21"/>
+          <rect fill="#f85f07" x="235.07" y="56.53" width="7.21" height="7.21"/>
+        </svg>
+      </a>
+
+      <div class="flex items-center gap-2.5">
+        <!-- 品牌標誌性三圓點 -->
+        <div class="flex items-center gap-1.5" aria-hidden="true">
+          <span class="w-2 h-2 rounded-full bg-brand-warmWhite"></span>
+          <span class="w-2 h-2 rounded-full bg-brand-warmWhite"></span>
+          <span class="w-2 h-2 rounded-full bg-brand-orange"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容容器 -->
+  <main class="flex-1 w-full max-w-xl mx-auto px-4 pt-6 pb-14">
+
+    <!-- ========================================== -->
+    <!-- 視圖 1：首頁 (入口選擇)                     -->
+    <!-- ========================================== -->
+    <section id="view-home" class="fade-in space-y-6">
+      <!-- 首頁大標題區 -->
+      <div class="pt-2 pb-1">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-brand-warmWhite text-xs font-bold mb-3">
+          <span class="w-2 h-2 rounded-full bg-brand-orange"></span>
+          <span>Add to the Guide</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-brand-warmWhite leading-tight">
+          光復共創指南
+        </h1>
+        <p class="mt-2.5 text-lg sm:text-xl font-bold text-brand-warmWhite/90">
+          你想幫光復生活指南補上什麼？
+        </p>
+      </div>
+
+      <!-- 三張整張可點選的入口卡片 -->
+      <div class="space-y-4">
+
+        <!-- 入口卡 A：新增店家資訊 -->
+        <button type="button" onclick="navigateTo('store')" class="entry-card w-full rounded-card p-5 sm:p-6 text-left block relative group">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <!-- 像素圖示：店面 (Storefront) -->
+              <div class="w-14 h-14 rounded-2xl bg-white/[0.06] border border-white/15 flex items-center justify-center shrink-0 group-hover:border-brand-orange/60 transition-colors">
+                <svg viewBox="0 0 16 16" class="w-9 h-9 fill-brand-warmWhite pixel-art" aria-hidden="true">
+                  <rect x="2" y="2" width="12" height="2" />
+                  <rect x="1" y="4" width="2" height="2" />
+                  <rect x="5" y="4" width="2" height="2" />
+                  <rect x="9" y="4" width="2" height="2" />
+                  <rect x="13" y="4" width="2" height="2" />
+                  <rect x="3" y="4" width="2" height="2" fill="#F86212" />
+                  <rect x="7" y="4" width="2" height="2" fill="#F86212" />
+                  <rect x="11" y="4" width="2" height="2" fill="#F86212" />
+                  <rect x="2" y="7" width="2" height="6" />
+                  <rect x="12" y="7" width="2" height="6" />
+                  <rect x="5" y="8" width="3" height="3" />
+                  <rect x="9" y="8" width="2" height="5" />
+                  <rect x="1" y="13" width="14" height="1.5" />
+                </svg>
+              </div>
+              <div class="space-y-1.5 pr-2">
+                <div class="flex items-center gap-2">
+                  <h2 class="text-xl sm:text-2xl font-black text-brand-warmWhite group-hover:text-brand-orange transition-colors">
+                    新增店家資訊
+                  </h2>
+                </div>
+                <p class="text-[15px] font-medium text-brand-warmWhite/80 leading-relaxed">
+                  光復還有哪些好吃好喝的呢？把它加進指南
+                </p>
+              </div>
+            </div>
+            <!-- 右上角三圓點 -->
+            <div class="flex items-center gap-1 shrink-0 pt-1.5" aria-hidden="true">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-warmWhite/70 group-hover:bg-brand-orange"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-warmWhite/70 group-hover:bg-brand-orange"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-warmWhite/70 group-hover:bg-brand-orange"></span>
+            </div>
+          </div>
+        </button>
+
+        <!-- 入口卡 B：新增活動 -->
+        <button type="button" onclick="navigateTo('event')" class="entry-card w-full rounded-card p-5 sm:p-6 text-left block relative group">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <!-- 像素圖示：月曆 (Calendar) -->
+              <div class="w-14 h-14 rounded-2xl bg-white/[0.06] border border-white/15 flex items-center justify-center shrink-0 group-hover:border-brand-orange/60 transition-colors">
+                <svg viewBox="0 0 16 16" class="w-9 h-9 fill-brand-warmWhite pixel-art" aria-hidden="true">
+                  <rect x="4" y="1" width="2" height="3" />
+                  <rect x="10" y="1" width="2" height="3" />
+                  <rect x="2" y="3" width="12" height="3" fill="#F86212" />
+                  <rect x="2" y="6" width="1.5" height="8" />
+                  <rect x="12.5" y="6" width="1.5" height="8" />
+                  <rect x="2" y="13" width="12" height="1.5" />
+                  <rect x="5" y="7.5" width="2" height="2" />
+                  <rect x="9" y="7.5" width="2" height="2" />
+                  <rect x="5" y="10.5" width="2" height="2" />
+                  <rect x="9" y="10.5" width="2" height="2" fill="#F86212" />
+                </svg>
+              </div>
+              <div class="space-y-1.5 pr-2">
+                <h2 class="text-xl sm:text-2xl font-black text-brand-warmWhite group-hover:text-brand-orange transition-colors">
+                  新增活動
+                </h2>
+                <p class="text-[15px] font-medium text-brand-warmWhite/80 leading-relaxed">
+                  光復最近有什麼好玩的嗎？分享給大家。
+                </p>
+              </div>
+            </div>
+            <!-- 右上角三圓點 -->
+            <div class="flex items-center gap-1 shrink-0 pt-1.5" aria-hidden="true">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-warmWhite/70 group-hover:bg-brand-orange"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-warmWhite/70 group-hover:bg-brand-orange"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-warmWhite/70 group-hover:bg-brand-orange"></span>
+            </div>
+          </div>
+        </button>
+
+        <!-- 入口卡 C：一起優化指南 -->
+        <button type="button" onclick="navigateTo('feedback')" class="entry-card w-full rounded-card p-5 sm:p-6 text-left block relative group">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <!-- 像素圖示：鉛筆 (Pencil) -->
+              <div class="w-14 h-14 rounded-2xl bg-white/[0.06] border border-white/15 flex items-center justify-center shrink-0 group-hover:border-brand-orange/60 transition-colors">
+                <svg viewBox="0 0 16 16" class="w-9 h-9 fill-brand-warmWhite pixel-art" aria-hidden="true">
+                  <rect x="11" y="2" width="3" height="3" fill="#F86212" />
+                  <rect x="9" y="4" width="3" height="3" />
+                  <rect x="7" y="6" width="3" height="3" />
+                  <rect x="5" y="8" width="3" height="3" />
+                  <rect x="3" y="10" width="3" height="3" />
+                  <rect x="2" y="12" width="2" height="2" fill="#F86212" />
+                  <rect x="1" y="14" width="1.5" height="1.5" />
+                </svg>
+              </div>
+              <div class="space-y-1.5 pr-2">
+                <h2 class="text-xl sm:text-2xl font-black text-brand-warmWhite group-hover:text-brand-orange transition-colors">
+                  一起優化指南
+                </h2>
+                <p class="text-[15px] font-medium text-brand-warmWhite/80 leading-relaxed">
+                  營業時間變了、活動改期了，或指南哪裡不好用？告訴我們。
+                </p>
+              </div>
+            </div>
+            <!-- 右上角三圓點 -->
+            <div class="flex items-center gap-1 shrink-0 pt-1.5" aria-hidden="true">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-warmWhite/70 group-hover:bg-brand-orange"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-warmWhite/70 group-hover:bg-brand-orange"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-warmWhite/70 group-hover:bg-brand-orange"></span>
+            </div>
+          </div>
+        </button>
+
+      </div>
+
+      <!-- 首頁底部：查詢投稿進度入口 -->
+      <div class="pt-4 border-t border-white/15">
+        <button type="button" onclick="navigateTo('status')"
+          class="w-full rounded-card bg-white/[0.04] hover:bg-white/[0.08] border border-white/15 hover:border-brand-orange/60 px-5 py-4 flex items-center justify-between transition-all group">
+          <div class="flex items-center gap-3 text-left">
+            <span class="w-9 h-9 rounded-xl bg-brand-orange/15 border border-brand-orange/40 flex items-center justify-center text-brand-orange font-black text-sm shrink-0">
+              ?
+            </span>
+            <div>
+              <p class="text-sm sm:text-base font-black text-brand-warmWhite group-hover:text-brand-orange transition-colors">
+                查詢我的投稿進度
+              </p>
+              <p class="text-xs text-brand-mutedGray mt-0.5">
+                輸入投稿編號或聯絡電話，查看目前審核狀態
+              </p>
+            </div>
+          </div>
+          <span class="text-sm font-black text-brand-orange group-hover:translate-x-0.5 transition-transform">→</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- 視圖 2：路徑 A｜新增店家資訊                -->
+    <!-- ========================================== -->
+    <section id="view-store" class="hidden fade-in">
+      <!-- 返回列 -->
+      <div class="flex items-center justify-between mb-5">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-sm font-bold text-brand-mutedGray hover:text-brand-warmWhite py-1.5 pr-3 transition-colors">
+          <span>←</span>
+          <span>返回選擇</span>
+        </button>
+      </div>
+
+      <!-- 路徑頁首標題與說明 -->
+      <div class="mb-7 pb-5 border-b border-white/15">
+        <div class="flex items-center gap-3 mb-2">
+          <svg viewBox="0 0 16 16" class="w-7 h-7 fill-brand-orange pixel-art shrink-0">
+            <rect x="2" y="2" width="12" height="2" />
+            <rect x="1" y="4" width="2" height="2" />
+            <rect x="5" y="4" width="2" height="2" />
+            <rect x="9" y="4" width="2" height="2" />
+            <rect x="13" y="4" width="2" height="2" />
+            <rect x="2" y="7" width="2" height="6" />
+            <rect x="12" y="7" width="2" height="6" />
+            <rect x="5" y="8" width="3" height="3" />
+            <rect x="9" y="8" width="2" height="5" />
+            <rect x="1" y="13" width="14" height="1.5" />
+          </svg>
+          <h1 class="text-2xl sm:text-3xl font-black text-brand-warmWhite">新增店家資訊</h1>
+        </div>
+        <p class="text-[15px] text-brand-warmWhite/85 leading-relaxed">
+          歡迎分享光復鄉的餐飲店。填上店名、地圖，附一張照片就能送出；知道更多，也可以一起補上。
+        </p>
+      </div>
+
+      <!-- 店家表單 -->
+      <form id="form-store" novalidate class="space-y-6">
+        <!-- 1. 店家名稱（必填） -->
+        <div class="space-y-2">
+          <label for="store-name" class="flex items-center justify-between text-base font-black text-brand-warmWhite">
+            <span>1. 店家名稱 <span class="text-brand-orange ml-0.5">*</span></span>
+          </label>
+          <input type="text" id="store-name" name="storeName" required
+            placeholder="填寫店家招牌上的名稱。"
+            class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold">
+          <p id="err-store-name" class="hidden text-xs font-bold text-brand-orange">請填寫店家名稱</p>
+        </div>
+
+        <!-- 2. 營業時間與公休日（必填） -->
+        <div class="space-y-2">
+          <label for="store-hours" class="flex items-center justify-between text-base font-black text-brand-warmWhite">
+            <span>2. 營業時間與公休日 <span class="text-brand-orange ml-0.5">*</span></span>
+          </label>
+          <input type="text" id="store-hours" name="storeHours" required
+            placeholder="例如：11:00–14:00、17:00–20:00 週二公休。"
+            class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold">
+          <p id="err-store-hours" class="hidden text-xs font-bold text-brand-orange">請填寫營業時間與公休日</p>
+        </div>
+
+        <!-- 3. 店家照片（必填，一張，10MB 以下） -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-black text-brand-warmWhite">3. 店家照片 <span class="text-brand-orange ml-0.5">*</span></span>
+            <span class="text-xs font-bold text-brand-mutedGray">限 1 張・10MB 以下</span>
+          </div>
+
+          <input type="file" id="store-photo-input" accept="image/*" class="hidden">
+
+          <!-- 尚未選照片時的按鈕區 -->
+          <div id="photo-upload-box">
+            <button type="button" onclick="document.getElementById('store-photo-input').click()"
+              class="w-full rounded-input bg-brand-warmWhite text-brand-black hover:bg-white active:scale-[0.99] transition-all py-4 px-4 flex items-center justify-center gap-2.5 font-black text-base border-2 border-dashed border-brand-black/30">
+              <svg class="w-5 h-5 fill-brand-orange" viewBox="0 0 24 24">
+                <path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.65 0-3 1.35-3 3s1.35 3 3 3 3-1.35 3-3-1.35-3-3-3z"/>
+              </svg>
+              <span>拍照或選照片</span>
+            </button>
+          </div>
+
+          <!-- 已選取照片後的縮圖預覽區 -->
+          <div id="photo-preview-box" class="hidden rounded-input bg-white/[0.06] border border-white/20 p-3">
+            <div class="relative rounded-xl overflow-hidden bg-black aspect-[16/10] max-h-60 w-full flex items-center justify-center">
+              <img id="store-photo-preview" src="" alt="店家照片預覽" class="w-full h-full object-cover">
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-2">
+              <span id="store-photo-name" class="text-xs text-brand-mutedGray truncate max-w-[60%]">已選擇照片</span>
+              <button type="button" onclick="document.getElementById('store-photo-input').click()"
+                class="px-3.5 py-2 rounded-xl bg-brand-warmWhite text-brand-black text-xs font-black hover:bg-brand-orange hover:text-white transition-colors">
+                更換照片
+              </button>
+            </div>
+          </div>
+
+          <p class="text-xs text-brand-mutedGray leading-relaxed">
+            店面、招牌或餐點都可以，請提供你拍攝或有權提供給指南使用的照片，不可隨意截圖google上的圖片。
+          </p>
+          <p id="err-store-photo" class="hidden text-xs font-bold text-brand-orange">請上傳一張 10MB 以下的店家照片</p>
+        </div>
+
+        <!-- 4. 用 60 字介紹這間店（必填） -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="store-desc" class="text-base font-black text-brand-warmWhite">
+              4. 用 60 字介紹這間店 <span class="text-brand-orange ml-0.5">*</span>
+            </label>
+            <span id="store-desc-count" class="text-xs font-black px-2 py-0.5 rounded bg-white/10 text-brand-warmWhite">0／60</span>
+          </div>
+          <textarea id="store-desc" name="storeDesc" rows="3" maxlength="60" required
+            placeholder="可以寫招牌餐點、店裡的特色，或你最想推薦的一道菜。"
+            class="warm-input w-full rounded-input px-4 py-3 text-base font-bold resize-none"></textarea>
+          <p id="err-store-desc" class="hidden text-xs font-bold text-brand-orange">請填寫 60 字以內的店家介紹</p>
+        </div>
+
+        <!-- 5. Google 地圖連結（必填） -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="store-map" class="text-base font-black text-brand-warmWhite">
+              5. Google 地圖連結 <span class="text-brand-orange ml-0.5">*</span>
+            </label>
+            <button type="button" onclick="toggleMapHelp()" class="text-xs font-bold text-brand-orange underline underline-offset-4 hover:text-brand-warmWhite transition-colors py-1">
+              怎麼取得連結？
+            </button>
+          </div>
+          <div id="map-help-box" class="hidden rounded-xl bg-white/[0.08] border border-brand-orange/40 p-3.5 text-xs text-brand-warmWhite leading-relaxed">
+            在 Google 地圖找到店家，點「分享」→「複製連結」，再回來貼上。
+          </div>
+          <input type="url" id="store-map" name="storeMap" required
+            placeholder="https://maps.app.goo.gl/..."
+            class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold">
+          <p id="err-store-map" class="hidden text-xs font-bold text-brand-orange">請貼上有效的 Google 地圖連結</p>
+        </div>
+
+        <!-- 共用聯絡欄 -->
+        <div id="contact-slot-store"></div>
+
+        <!-- 主要送出與返回按鈕 -->
+        <div class="pt-2 flex items-center gap-3">
+          <button type="button" onclick="navigateTo('home')"
+            class="w-1/3 rounded-input bg-white/10 hover:bg-white/15 active:scale-[0.99] text-brand-warmWhite font-bold text-base py-4 px-4 transition-all text-center">
+            返回
+          </button>
+          <button type="submit" id="btn-submit-store"
+            class="flex-1 rounded-input bg-brand-orange hover:bg-brand-orangeHover active:scale-[0.99] text-brand-black font-black text-lg py-4 px-6 shadow-lg shadow-brand-orange/20 transition-all flex items-center justify-center gap-2">
+            <span>送出店家資訊</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- 頁尾捷徑：帶入店名切換至優化指南 -->
+      <div class="mt-8 pt-6 border-t border-white/15 text-center">
+        <button type="button" onclick="switchToFeedbackWithPrefill('store')"
+          class="text-sm font-bold text-brand-mutedGray hover:text-brand-warmWhite transition-colors leading-relaxed">
+          店家已經收錄，想修改資料？<span class="text-brand-orange underline underline-offset-4 ml-1">前往優化指南。</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- 視圖 3：路徑 B｜新增活動                    -->
+    <!-- ========================================== -->
+    <section id="view-event" class="hidden fade-in">
+      <!-- 返回列 -->
+      <div class="flex items-center justify-between mb-5">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-sm font-bold text-brand-mutedGray hover:text-brand-warmWhite py-1.5 pr-3 transition-colors">
+          <span>←</span>
+          <span>返回選擇</span>
+        </button>
+      </div>
+
+      <!-- 路徑頁首標題與說明 -->
+      <div class="mb-7 pb-5 border-b border-white/15">
+        <div class="flex items-center gap-3 mb-2">
+          <svg viewBox="0 0 16 16" class="w-7 h-7 fill-brand-orange pixel-art shrink-0">
+            <rect x="4" y="1" width="2" height="3" />
+            <rect x="10" y="1" width="2" height="3" />
+            <rect x="2" y="3" width="12" height="3" />
+            <rect x="2" y="6" width="1.5" height="8" />
+            <rect x="12.5" y="6" width="1.5" height="8" />
+            <rect x="2" y="13" width="12" height="1.5" />
+            <rect x="5" y="8" width="2" height="2" />
+            <rect x="9" y="10" width="2" height="2" />
+          </svg>
+          <h1 class="text-2xl sm:text-3xl font-black text-brand-warmWhite">新增活動</h1>
+        </div>
+        <p class="text-[15px] text-brand-warmWhite/85 leading-relaxed">
+          只要在花蓮縣光復鄉舉辦，都歡迎分享。
+        </p>
+      </div>
+
+      <!-- 活動表單 -->
+      <form id="form-event" novalidate class="space-y-6">
+        <!-- 1. 活動名稱（必填） -->
+        <div class="space-y-2">
+          <label for="event-name" class="block text-base font-black text-brand-warmWhite">
+            1. 活動名稱 <span class="text-brand-orange ml-0.5">*</span>
+          </label>
+          <input type="text" id="event-name" name="eventName" required
+            placeholder="填寫活動完整名稱"
+            class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold">
+          <p id="err-event-name" class="hidden text-xs font-bold text-brand-orange">請填寫活動名稱</p>
+        </div>
+
+        <!-- 2. 活動日期（必填）與時間（選填） -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-black text-brand-warmWhite">2. 活動日期 <span class="text-brand-orange ml-0.5">*</span></span>
+          </div>
+
+          <!-- 日期類型切換膠囊 (單日 / 連續多天 / 固定週期) -->
+          <div class="grid grid-cols-3 gap-2 p-1.5 rounded-input bg-white/[0.06] border border-white/15">
+            <button type="button" data-date-mode="single" onclick="setEventDateMode('single')"
+              class="date-mode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black transition-all bg-brand-orange text-brand-black">
+              單日活動
+            </button>
+            <button type="button" data-date-mode="multi" onclick="setEventDateMode('multi')"
+              class="date-mode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-brand-warmWhite/80 hover:text-white">
+              連續多天
+            </button>
+            <button type="button" data-date-mode="recurring" onclick="setEventDateMode('recurring')"
+              class="date-mode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-brand-warmWhite/80 hover:text-white">
+              固定週期
+            </button>
+          </div>
+
+          <!-- 模式 A：單日活動 (預設) -->
+          <div id="date-fields-single" class="space-y-2">
+            <label for="event-single-date" class="block text-xs font-bold text-brand-mutedGray">活動日期</label>
+            <input type="date" id="event-single-date" class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold">
+          </div>
+
+          <!-- 模式 B：連續多天 (展開開始與結束日期) -->
+          <div id="date-fields-multi" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label for="event-start-date" class="block text-xs font-bold text-brand-mutedGray">開始日期</label>
+              <input type="date" id="event-start-date" class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold">
+            </div>
+            <div class="space-y-1.5">
+              <label for="event-end-date" class="block text-xs font-bold text-brand-mutedGray">結束日期</label>
+              <input type="date" id="event-end-date" class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold">
+            </div>
+          </div>
+
+          <!-- 模式 C：固定週期 (首次日期、重複方式、選填截止日期) -->
+          <div id="date-fields-recurring" class="hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <label for="event-first-date" class="block text-xs font-bold text-brand-mutedGray">首次日期</label>
+                <input type="date" id="event-first-date" class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold">
+              </div>
+              <div class="space-y-1.5">
+                <label for="event-repeat-rule" class="block text-xs font-bold text-brand-mutedGray">重複方式</label>
+                <input type="text" id="event-repeat-rule" placeholder="例如：每週六、每月第一個週日"
+                  class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold">
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="event-until-date" class="block text-xs font-bold text-brand-mutedGray">截止日期</label>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-white/10 text-brand-mutedGray">選填</span>
+              </div>
+              <input type="date" id="event-until-date" class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold">
+            </div>
+          </div>
+
+          <p id="err-event-date" class="hidden text-xs font-bold text-brand-orange">請完整填寫活動日期資訊</p>
+
+          <!-- 活動時間（選填） -->
+          <div class="pt-1">
+            <button type="button" id="toggle-time-btn" onclick="toggleEventTime()"
+              class="inline-flex items-center gap-2 text-xs font-bold text-brand-warmWhite/85 hover:text-brand-orange py-1.5 transition-colors">
+              <span id="toggle-time-icon" class="w-5 h-5 rounded-md bg-white/10 inline-flex items-center justify-center text-brand-orange font-black">+</span>
+              <span>加上活動時間</span>
+              <span class="px-2 py-0.5 rounded bg-white/10 text-brand-mutedGray text-[11px]">選填</span>
+            </button>
+
+            <div id="event-time-fields" class="hidden mt-2.5 grid grid-cols-2 gap-3 p-3.5 rounded-input bg-white/[0.04] border border-white/10">
+              <div class="space-y-1">
+                <label for="event-start-time" class="block text-xs font-bold text-brand-mutedGray">開始時間（選填）</label>
+                <input type="time" id="event-start-time" class="warm-input w-full rounded-xl px-3 py-2.5 text-sm font-bold">
+              </div>
+              <div class="space-y-1">
+                <label for="event-end-time" class="block text-xs font-bold text-brand-mutedGray">結束時間（選填）</label>
+                <input type="time" id="event-end-time" class="warm-input w-full rounded-xl px-3 py-2.5 text-sm font-bold">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 活動地點（必填） -->
+        <div class="space-y-2">
+          <label for="event-location" class="block text-base font-black text-brand-warmWhite">
+            3. 活動地點 <span class="text-brand-orange ml-0.5">*</span>
+          </label>
+          <input type="text" id="event-location" name="eventLocation" required
+            placeholder="填場地名稱、集合地點、地址，或貼上地圖連結。"
+            class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold">
+          <p id="err-event-location" class="hidden text-xs font-bold text-brand-orange">請填寫活動地點</p>
+        </div>
+
+        <!-- 4. 用 60 字介紹活動（必填） -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="event-desc" class="text-base font-black text-brand-warmWhite">
+              4. 用 60 字介紹活動 <span class="text-brand-orange ml-0.5">*</span>
+            </label>
+            <span id="event-desc-count" class="text-xs font-black px-2 py-0.5 rounded bg-white/10 text-brand-warmWhite">0／60</span>
+          </div>
+          <textarea id="event-desc" name="eventDesc" rows="3" maxlength="60" required
+            placeholder="當天可以做什麼？例如：跟著在地嚮導走進馬太鞍濕地，認識沿途的植物與部落故事。"
+            class="warm-input w-full rounded-input px-4 py-3 text-base font-bold resize-none"></textarea>
+          <p id="err-event-desc" class="hidden text-xs font-bold text-brand-orange">請填寫 60 字以內的活動介紹</p>
+        </div>
+
+        <!-- 5. 活動類型（必填：免費活動 / 付費活動） -->
+        <div class="space-y-2">
+          <span class="block text-base font-black text-brand-warmWhite">
+            5. 活動類型 <span class="text-brand-orange ml-0.5">*</span>
+          </span>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-event-fee="免費活動" onclick="setEventFeeType('免費活動')"
+              class="event-fee-btn py-3.5 px-4 rounded-input border-2 border-brand-orange bg-brand-orange text-brand-black font-black text-base transition-all">
+              免費活動
+            </button>
+            <button type="button" data-event-fee="付費活動" onclick="setEventFeeType('付費活動')"
+              class="event-fee-btn py-3.5 px-4 rounded-input border-2 border-white/20 bg-white/[0.06] text-brand-warmWhite font-bold text-base hover:border-brand-orange/60 transition-all">
+              付費活動
+            </button>
+          </div>
+        </div>
+
+        <!-- 6. 活動照片（選填，限 1 張，10MB 以下） -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-black text-brand-warmWhite">6. 活動照片</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-white/10 text-brand-mutedGray">選填・限 1 張・10MB 以下</span>
+          </div>
+
+          <input type="file" id="event-photo-input" accept="image/*" class="hidden">
+
+          <!-- 尚未選照片時的按鈕區 -->
+          <div id="event-photo-upload-box">
+            <button type="button" onclick="document.getElementById('event-photo-input').click()"
+              class="w-full rounded-input bg-white/[0.06] text-brand-warmWhite hover:bg-white/[0.1] hover:border-brand-orange active:scale-[0.99] transition-all py-3.5 px-4 flex items-center justify-center gap-2.5 font-bold text-sm border-2 border-dashed border-white/25">
+              <svg class="w-5 h-5 fill-brand-orange" viewBox="0 0 24 24">
+                <path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.65 0-3 1.35-3 3s1.35 3 3 3 3-1.35 3-3-1.35-3-3-3z"/>
+              </svg>
+              <span>拍照或選照片（活動海報、宣傳圖或現場照片）</span>
+            </button>
+          </div>
+
+          <!-- 已選取照片後的縮圖預覽區 -->
+          <div id="event-photo-preview-box" class="hidden rounded-input bg-white/[0.06] border border-white/20 p-3">
+            <div class="relative rounded-xl overflow-hidden bg-black aspect-[16/10] max-h-60 w-full flex items-center justify-center">
+              <img id="event-photo-preview" src="" alt="活動照片預覽" class="w-full h-full object-cover">
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-2">
+              <span id="event-photo-name" class="text-xs text-brand-mutedGray truncate max-w-[50%]">已選擇照片</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="resetEventPhoto()"
+                  class="px-3 py-2 rounded-xl bg-white/10 text-brand-warmWhite text-xs font-bold hover:bg-white/20 transition-colors">
+                  移除
+                </button>
+                <button type="button" onclick="document.getElementById('event-photo-input').click()"
+                  class="px-3.5 py-2 rounded-xl bg-brand-warmWhite text-brand-black text-xs font-black hover:bg-brand-orange hover:text-white transition-colors">
+                  更換照片
+                </button>
+              </div>
+            </div>
+          </div>
+          <p id="err-event-photo" class="hidden text-xs font-bold text-brand-orange">圖片檔案超過 10MB 上限，請重新選擇 10MB 以下的圖片</p>
+        </div>
+
+        <!-- 7. 活動報名方式（必填） -->
+        <div class="space-y-2">
+          <label for="event-signup" class="block text-base font-black text-brand-warmWhite">
+            7. 活動報名方式 <span class="text-brand-orange ml-0.5">*</span>
+          </label>
+          <textarea id="event-signup" name="eventSignup" rows="2" required
+            placeholder="例如：自由入場、當天現場報名、打電話向主辦單位報名，或直接貼上報名網址。"
+            class="warm-input w-full rounded-input px-4 py-3 text-base font-bold resize-none"></textarea>
+          <p id="err-event-signup" class="hidden text-xs font-bold text-brand-orange">請填寫活動報名方式</p>
+        </div>
+
+        <!-- 共用聯絡欄 -->
+        <div id="contact-slot-event"></div>
+
+        <!-- 主要送出與返回按鈕 -->
+        <div class="pt-2 flex items-center gap-3">
+          <button type="button" onclick="navigateTo('home')"
+            class="w-1/3 rounded-input bg-white/10 hover:bg-white/15 active:scale-[0.99] text-brand-warmWhite font-bold text-base py-4 px-4 transition-all text-center">
+            返回
+          </button>
+          <button type="submit" id="btn-submit-event"
+            class="flex-1 rounded-input bg-brand-orange hover:bg-brand-orangeHover active:scale-[0.99] text-brand-black font-black text-lg py-4 px-6 shadow-lg shadow-brand-orange/20 transition-all flex items-center justify-center gap-2">
+            <span>送出活動</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- 頁尾捷徑：帶入活動名稱切換至優化指南 -->
+      <div class="mt-8 pt-6 border-t border-white/15 text-center">
+        <button type="button" onclick="switchToFeedbackWithPrefill('event')"
+          class="text-sm font-bold text-brand-mutedGray hover:text-brand-warmWhite transition-colors leading-relaxed">
+          活動已經收錄，想修改資料？<span class="text-brand-orange underline underline-offset-4 ml-1">前往優化指南。</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- 視圖 4：路徑 C｜一起優化指南                -->
+    <!-- ========================================== -->
+    <section id="view-feedback" class="hidden fade-in">
+      <!-- 返回列 -->
+      <div class="flex items-center justify-between mb-5">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-sm font-bold text-brand-mutedGray hover:text-brand-warmWhite py-1.5 pr-3 transition-colors">
+          <span>←</span>
+          <span>返回選擇</span>
+        </button>
+      </div>
+
+      <!-- 路徑頁首標題 -->
+      <div class="mb-7 pb-5 border-b border-white/15">
+        <div class="flex items-center gap-3 mb-2">
+          <svg viewBox="0 0 16 16" class="w-7 h-7 fill-brand-orange pixel-art shrink-0">
+            <rect x="11" y="2" width="3" height="3" />
+            <rect x="9" y="4" width="3" height="3" />
+            <rect x="7" y="6" width="3" height="3" />
+            <rect x="5" y="8" width="3" height="3" />
+            <rect x="3" y="10" width="3" height="3" />
+            <rect x="2" y="12" width="2" height="2" />
+            <rect x="1" y="14" width="1.5" height="1.5" />
+          </svg>
+          <h1 class="text-2xl sm:text-3xl font-black text-brand-warmWhite">一起優化指南</h1>
+        </div>
+        <p class="text-[15px] text-brand-warmWhite/85 leading-relaxed">
+          資料異動、錯誤回報或任何使用建議，歡迎一次告訴我們。
+        </p>
+      </div>
+
+      <!-- 優化建議表單 -->
+      <form id="form-feedback" novalidate class="space-y-6">
+        <!-- 唯一內容欄位 -->
+        <div class="space-y-2">
+          <label for="feedback-content" class="block text-base font-black text-brand-warmWhite">
+            你想幫我們更新或改善什麼？ <span class="text-brand-orange ml-0.5">*</span>
+          </label>
+          <textarea id="feedback-content" name="feedbackContent" rows="5" required
+            placeholder="例如：哪間店的公休日變了、哪場活動改期了，或你點了哪個按鈕卻找不到資料。知道名稱或連結，也可以一起貼上。"
+            class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold leading-relaxed"></textarea>
+          <p id="err-feedback-content" class="hidden text-xs font-bold text-brand-orange">請填寫你想更新或改善的內容</p>
+        </div>
+
+        <!-- 圖片上傳區（選填，限 1 張，10MB 以下） -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-black text-brand-warmWhite">附加圖片</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-white/10 text-brand-mutedGray">選填・限 1 張・10MB 以下</span>
+          </div>
+
+          <input type="file" id="feedback-photo-input" accept="image/*" class="hidden">
+
+          <!-- 尚未選圖片時的按鈕區 -->
+          <div id="feedback-photo-upload-box">
+            <button type="button" onclick="document.getElementById('feedback-photo-input').click()"
+              class="w-full rounded-input bg-white/[0.06] text-brand-warmWhite hover:bg-white/[0.1] hover:border-brand-orange active:scale-[0.99] transition-all py-3.5 px-4 flex items-center justify-center gap-2.5 font-bold text-sm border-2 border-dashed border-white/25">
+              <svg class="w-5 h-5 fill-brand-orange" viewBox="0 0 24 24">
+                <path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.65 0-3 1.35-3 3s1.35 3 3 3 3-1.35 3-3-1.35-3-3-3z"/>
+              </svg>
+              <span>拍照或選照片（修正店家／活動照片或畫面截圖）</span>
+            </button>
+          </div>
+
+          <!-- 已選取圖片後的縮圖預覽區 -->
+          <div id="feedback-photo-preview-box" class="hidden rounded-input bg-white/[0.06] border border-white/20 p-3">
+            <div class="relative rounded-xl overflow-hidden bg-black aspect-[16/10] max-h-60 w-full flex items-center justify-center">
+              <img id="feedback-photo-preview" src="" alt="附加圖片預覽" class="w-full h-full object-cover">
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-2">
+              <span id="feedback-photo-name" class="text-xs text-brand-mutedGray truncate max-w-[50%]">已選擇圖片</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="resetFeedbackPhoto()"
+                  class="px-3 py-2 rounded-xl bg-white/10 text-brand-warmWhite text-xs font-bold hover:bg-white/20 transition-colors">
+                  移除
+                </button>
+                <button type="button" onclick="document.getElementById('feedback-photo-input').click()"
+                  class="px-3.5 py-2 rounded-xl bg-brand-warmWhite text-brand-black text-xs font-black hover:bg-brand-orange hover:text-white transition-colors">
+                  更換圖片
+                </button>
+              </div>
+            </div>
+          </div>
+          <p id="err-feedback-photo" class="hidden text-xs font-bold text-brand-orange">圖片檔案超過 10MB 上限，請重新選擇 10MB 以下的圖片</p>
+        </div>
+
+        <!-- 共用聯絡欄 -->
+        <div id="contact-slot-feedback"></div>
+
+        <!-- 主要送出與返回按鈕 -->
+        <div class="pt-2 flex items-center gap-3">
+          <button type="button" onclick="navigateTo('home')"
+            class="w-1/3 rounded-input bg-white/10 hover:bg-white/15 active:scale-[0.99] text-brand-warmWhite font-bold text-base py-4 px-4 transition-all text-center">
+            返回
+          </button>
+          <button type="submit" id="btn-submit-feedback"
+            class="flex-1 rounded-input bg-brand-orange hover:bg-brand-orangeHover active:scale-[0.99] text-brand-black font-black text-lg py-4 px-6 shadow-lg shadow-brand-orange/20 transition-all flex items-center justify-center gap-2">
+            <span>送出建議</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- 視圖 5：送出成功畫面                        -->
+    <!-- ========================================== -->
+    <section id="view-success" class="hidden fade-in text-center pt-4 pb-8">
+      <!-- 像素遊戲風格：徽章落下嵌入指南動畫 -->
+      <div class="relative w-28 h-28 mx-auto mb-6 flex items-center justify-center">
+        <div class="animate-slot-glow w-24 h-24 rounded-3xl bg-white/[0.04] border-2 border-brand-orange flex items-center justify-center">
+          <svg viewBox="0 0 16 16" class="animate-drop-icon w-12 h-12 fill-brand-orange pixel-art" aria-hidden="true">
+            <rect x="6" y="1" width="4" height="2" />
+            <rect x="4" y="3" width="8" height="2" />
+            <rect x="2" y="5" width="12" height="5" />
+            <rect x="4" y="10" width="8" height="2" />
+            <rect x="6" y="12" width="4" height="2" />
+            <rect x="7" y="6" width="2" height="4" fill="#111111" />
+            <rect x="5" y="7" width="2" height="2" fill="#111111" />
+            <rect x="9" y="6" width="2" height="2" fill="#111111" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 投稿編號標籤與截圖保存提示 -->
+      <div class="max-w-md mx-auto mb-5 space-y-2.5">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-brand-mutedGray">
+          <span>投稿編號：</span>
+          <span id="success-submission-id" class="text-brand-warmWhite font-mono font-black tracking-wide">GF-20261208-001</span>
+          <button type="button" onclick="copySubmissionId()"
+            class="ml-1 px-2.5 py-0.5 rounded-full bg-brand-orange text-brand-black text-[11px] font-black hover:bg-brand-orangeHover transition-colors">
+            複製
+          </button>
+        </div>
+        <p class="text-xs text-brand-mutedGray leading-relaxed">
+          歡迎截圖保存這組投稿編號，日後隨時可用編號或聯絡電話查詢審核進度！
+        </p>
+      </div>
+
+      <!-- 對應路徑的完成標題與副標 -->
+      <h1 id="success-title" class="text-2xl sm:text-3xl font-black text-brand-warmWhite mb-3">
+        收到你分享的店家了！
+      </h1>
+      <p id="success-subtitle" class="text-base text-brand-warmWhite/85 max-w-md mx-auto leading-relaxed mb-8">
+        我們會確認資料，再整理進光復生活指南。
+      </p>
+
+      <!-- 回到共創指南 / 查詢進度按鈕 -->
+      <div class="max-w-sm mx-auto space-y-3">
+        <button type="button" onclick="navigateTo('home')"
+          class="w-full rounded-input bg-brand-orange hover:bg-brand-orangeHover active:scale-[0.99] text-brand-black font-black text-base py-4 px-6 transition-all">
+          回到共創指南
+        </button>
+        <button type="button" onclick="goToStatusWithLastId()"
+          class="w-full rounded-input bg-white/[0.06] hover:bg-white/[0.1] border border-white/15 text-brand-warmWhite font-bold text-sm py-3.5 px-6 transition-all">
+          前往查詢投稿進度
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- 視圖 6：查詢我的投稿進度                    -->
+    <!-- ========================================== -->
+    <section id="view-status" class="hidden fade-in">
+      <!-- 返回列 -->
+      <div class="flex items-center justify-between mb-5">
+        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-sm font-bold text-brand-mutedGray hover:text-brand-warmWhite py-1.5 pr-3 transition-colors">
+          <span>←</span>
+          <span>返回選擇</span>
+        </button>
+      </div>
+
+      <!-- 頁首標題 -->
+      <div class="mb-7 pb-5 border-b border-white/15">
+        <h1 class="text-2xl sm:text-3xl font-black text-brand-warmWhite mb-2">
+          查詢我的投稿進度
+        </h1>
+        <p class="text-[15px] text-brand-warmWhite/85 leading-relaxed">
+          輸入投稿時取得的「投稿編號」（例如 ST-20261208-001）或當時留下的「聯絡電話」，即可查看團隊審核狀態。
+        </p>
+      </div>
+
+      <!-- 查詢表單 -->
+      <form id="form-status-query" novalidate class="space-y-4">
+        <div class="space-y-2">
+          <label for="status-query-input" class="block text-base font-black text-brand-warmWhite">
+            投稿編號 或 聯絡電話 <span class="text-brand-orange ml-0.5">*</span>
+          </label>
+          <input type="text" id="status-query-input" required
+            placeholder="例如：ST-20261208-001 或 0912345678"
+            class="warm-input w-full rounded-input px-4 py-3.5 text-base font-bold">
+          <p id="err-status-query" class="hidden text-xs font-bold text-brand-orange">請輸入投稿編號或聯絡電話</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="navigateTo('home')"
+            class="w-1/3 rounded-input bg-white/10 hover:bg-white/15 active:scale-[0.99] text-brand-warmWhite font-bold text-base py-4 px-4 transition-all text-center">
+            返回
+          </button>
+          <button type="submit" id="btn-query-status"
+            class="flex-1 rounded-input bg-brand-orange hover:bg-brand-orangeHover active:scale-[0.99] text-brand-black font-black text-lg py-4 px-6 shadow-lg shadow-brand-orange/20 transition-all flex items-center justify-center gap-2">
+            <span>查詢審核進度</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- 查詢結果顯示區 -->
+      <div id="status-results-container" class="hidden mt-8 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-black text-brand-warmWhite">查詢結果</h2>
+          <span id="status-results-count" class="text-xs font-bold text-brand-mutedGray">共 0 筆</span>
+        </div>
+        <div id="status-results-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 錯誤或提示用非阻塞式 Toast 訊息框 -->
+  <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%]">
+    <div class="rounded-2xl bg-brand-warmWhite text-brand-black border-2 border-brand-orange shadow-2xl px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-brand-orange shrink-0"></span>
+        <p id="toast-message" class="text-sm font-black leading-snug">請檢查必填欄位</p>
+      </div>
+      <button type="button" onclick="hideToast()" class="text-xs font-black px-2.5 py-1 rounded-lg bg-brand-black text-brand-warmWhite shrink-0">
+        知道了
+      </button>
+    </div>
+  </div>
+
+  <!-- 送出失敗時的重試確認彈窗 (保留已填資料) -->
+  <div id="retry-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-brand-card border border-white/20 rounded-card max-w-sm w-full p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-brand-orange/20 text-brand-orange flex items-center justify-center mx-auto font-black text-xl">
+        !
+      </div>
+      <h3 class="text-xl font-black text-brand-warmWhite">資料送出時發生連線問題</h3>
+      <p id="retry-error-detail" class="text-sm text-brand-mutedGray leading-relaxed">
+        別擔心，你剛剛填寫的所有內容與照片都完整保留在畫面上。
+      </p>
+      <div class="flex gap-3 pt-2">
+        <button type="button" onclick="closeRetryModal()" class="flex-1 py-3 rounded-xl bg-white/10 text-brand-warmWhite font-bold text-sm">
+          返回檢查
+        </button>
+        <button type="button" id="btn-retry-submit" class="flex-1 py-3 rounded-xl bg-brand-orange text-brand-black font-black text-sm">
+          重新送出
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 共用聯絡欄模板 (供 A、B、C 三條路徑動態掛載) -->
+  <template id="shared-contact-template">
+    <div class="pt-5 mt-2 border-t border-white/15 space-y-4">
+      <p class="text-base font-black text-brand-warmWhite leading-snug">
+        如果對於此資訊有疑惑，團隊可以怎麼聯絡您呢？
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- 暱稱 (選填) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-black text-brand-warmWhite">暱稱</label>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-white/10 text-brand-mutedGray">選填</span>
+          </div>
+          <input type="text" data-field="nickname" placeholder="怎麼稱呼你"
+            class="warm-input w-full rounded-input px-4 py-3 text-base font-bold">
+        </div>
+
+        <!-- 聯絡電話 (選填，手機開啟電話鍵盤，支援市話/手機/分機) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-black text-brand-warmWhite">聯絡電話</label>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-white/10 text-brand-mutedGray">選填</span>
+          </div>
+          <input type="tel" inputmode="tel" data-field="contactPhone" placeholder="手機或市話（可含分機 #）"
+            class="warm-input w-full rounded-input px-4 py-3 text-base font-bold">
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    /**
+     * 全域設定與狀態管理
+     */
+    const CONFIG = {
+      GOOGLE_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbybkQF1_9GzIlyYLqPPvLXN-cnZg1RsOglXEf_W-OFax6wqVjN34nz8lpS5bWw06SxWiA/exec',
+      MAX_IMAGE_SIZE_BYTES: 10 * 1024 * 1024, // 限制圖片大小 10MB 以下
+      SHEET_NAMES: {
+        store: '新增店家資訊',
+        event: '新增活動',
+        feedback: '優化指南'
+      }
+    };
+
+    const state = {
+      currentView: 'home',
+      storePhotoFile: null,
+      storePhotoBase64: '',
+      eventPhotoFile: null,
+      eventPhotoBase64: '',
+      feedbackPhotoFile: null,
+      feedbackPhotoBase64: '',
+      eventDateMode: 'single',
+      eventTimeOpen: false,
+      eventFeeType: '免費活動',
+      lastFailedSubmitHandler: null,
+      lastSubmissionId: ''
+    };
+
+    /**
+     * 視圖導覽切換
+     */
+    function navigateTo(viewName) {
+      const views = ['home', 'store', 'event', 'feedback', 'success', 'status'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) {
+          el.classList.toggle('hidden', v !== viewName);
+        }
+      });
+      state.currentView = viewName;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * 動態掛載共用聯絡欄模板至三個表單
+     */
+    function mountSharedContactSlots() {
+      const template = document.getElementById('shared-contact-template');
+      if (!template) return;
+
+      ['contact-slot-store', 'contact-slot-event', 'contact-slot-feedback'].forEach(slotId => {
+        const slot = document.getElementById(slotId);
+        if (slot && slot.innerHTML.trim() === '') {
+          slot.appendChild(template.content.cloneNode(true));
+        }
+      });
+    }
+
+    /**
+     * 切換單一欄位的錯誤提示顯示狀態
+     */
+    function toggleFieldError(errId, showError) {
+      const el = document.getElementById(errId);
+      if (el) {
+        el.classList.toggle('hidden', !showError);
+      }
+    }
+
+    /**
+     * 將圖片檔案驗證大小（10MB 以下）並壓縮為 Base64
+     */
+    function processImageFile(file, onSuccess) {
+      if (!file.type.startsWith('image/')) {
+        showToast('請選擇圖片格式的檔案');
+        return false;
+      }
+      if (file.size > CONFIG.MAX_IMAGE_SIZE_BYTES) {
+        showToast('圖片檔案超過 10MB 上限，請重新選擇 10MB 以下的圖片');
+        return false;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1280;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.82);
+          onSuccess(compressedBase64);
+        };
+        img.src = ev.target?.result || '';
+      };
+      reader.readAsDataURL(file);
+      return true;
+    }
+
+    /**
+     * 初始化表單互動欄位（60字計數器、照片上傳壓縮與預覽）
+     */
+    function setupInteractiveFields() {
+      // 1. 店家介紹 60 字即時字數計數
+      const storeDesc = document.getElementById('store-desc');
+      const storeDescCount = document.getElementById('store-desc-count');
+      if (storeDesc && storeDescCount) {
+        storeDesc.addEventListener('input', () => {
+          storeDescCount.textContent = `${storeDesc.value.length}／60`;
+          if (storeDesc.value.trim()) toggleFieldError('err-store-desc', false);
+        });
+      }
+
+      // 2. 活動介紹 60 字即時字數計數
+      const eventDesc = document.getElementById('event-desc');
+      const eventDescCount = document.getElementById('event-desc-count');
+      if (eventDesc && eventDescCount) {
+        eventDesc.addEventListener('input', () => {
+          eventDescCount.textContent = `${eventDesc.value.length}／60`;
+          if (eventDesc.value.trim()) toggleFieldError('err-event-desc', false);
+        });
+      }
+
+      // 3. 店家照片上傳與本地壓縮預覽（限制 10MB 以下）
+      const photoInput = document.getElementById('store-photo-input');
+      photoInput?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const isAccepted = processImageFile(file, (compressedBase64) => {
+          state.storePhotoFile = file;
+          state.storePhotoBase64 = compressedBase64;
+
+          const previewImg = document.getElementById('store-photo-preview');
+          const nameLabel = document.getElementById('store-photo-name');
+          if (previewImg) previewImg.src = compressedBase64;
+          if (nameLabel) nameLabel.textContent = file.name;
+
+          document.getElementById('photo-upload-box')?.classList.add('hidden');
+          document.getElementById('photo-preview-box')?.classList.remove('hidden');
+          toggleFieldError('err-store-photo', false);
+        });
+
+        if (!isAccepted) {
+          e.target.value = '';
+          const errEl = document.getElementById('err-store-photo');
+          if (errEl) {
+            errEl.textContent = '請上傳一張 10MB 以下的店家照片';
+            toggleFieldError('err-store-photo', true);
+          }
+        }
+      });
+
+      // 4. 優化指南圖片上傳與本地壓縮預覽（選填，限制 10MB 以下）
+      const feedbackPhotoInput = document.getElementById('feedback-photo-input');
+      feedbackPhotoInput?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const isAccepted = processImageFile(file, (compressedBase64) => {
+          state.feedbackPhotoFile = file;
+          state.feedbackPhotoBase64 = compressedBase64;
+
+          const previewImg = document.getElementById('feedback-photo-preview');
+          const nameLabel = document.getElementById('feedback-photo-name');
+          if (previewImg) previewImg.src = compressedBase64;
+          if (nameLabel) nameLabel.textContent = file.name;
+
+          document.getElementById('feedback-photo-upload-box')?.classList.add('hidden');
+          document.getElementById('feedback-photo-preview-box')?.classList.remove('hidden');
+          toggleFieldError('err-feedback-photo', false);
+        });
+
+        if (!isAccepted) {
+          e.target.value = '';
+          toggleFieldError('err-feedback-photo', true);
+        }
+      });
+
+      // 5. 活動照片上傳與本地壓縮預覽（選填，限制 10MB 以下）
+      const eventPhotoInput = document.getElementById('event-photo-input');
+      eventPhotoInput?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const isAccepted = processImageFile(file, (compressedBase64) => {
+          state.eventPhotoFile = file;
+          state.eventPhotoBase64 = compressedBase64;
+
+          const previewImg = document.getElementById('event-photo-preview');
+          const nameLabel = document.getElementById('event-photo-name');
+          if (previewImg) previewImg.src = compressedBase64;
+          if (nameLabel) nameLabel.textContent = file.name;
+
+          document.getElementById('event-photo-upload-box')?.classList.add('hidden');
+          document.getElementById('event-photo-preview-box')?.classList.remove('hidden');
+          toggleFieldError('err-event-photo', false);
+        });
+
+        if (!isAccepted) {
+          e.target.value = '';
+          toggleFieldError('err-event-photo', true);
+        }
+      });
+    }
+
+    /**
+     * 展開／收合「怎麼取得 Google 地圖連結？」提示
+     */
+    function toggleMapHelp() {
+      const box = document.getElementById('map-help-box');
+      if (box) {
+        box.classList.toggle('hidden');
+      }
+    }
+
+    /**
+     * 切換活動日期模式 (單日 / 連續多天 / 固定週期)
+     */
+    function setEventDateMode(mode) {
+      state.eventDateMode = mode;
+
+      document.querySelectorAll('.date-mode-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-date-mode') === mode;
+        btn.classList.toggle('bg-brand-orange', isSelected);
+        btn.classList.toggle('text-brand-black', isSelected);
+        btn.classList.toggle('font-black', isSelected);
+        btn.classList.toggle('text-brand-warmWhite/80', !isSelected);
+        btn.classList.toggle('font-bold', !isSelected);
+      });
+
+      document.getElementById('date-fields-single')?.classList.toggle('hidden', mode !== 'single');
+      document.getElementById('date-fields-multi')?.classList.toggle('hidden', mode !== 'multi');
+      document.getElementById('date-fields-recurring')?.classList.toggle('hidden', mode !== 'recurring');
+      toggleFieldError('err-event-date', false);
+    }
+
+    /**
+     * 展開／收合活動時間（選填）
+     */
+    function toggleEventTime() {
+      state.eventTimeOpen = !state.eventTimeOpen;
+      const fieldsBox = document.getElementById('event-time-fields');
+      const icon = document.getElementById('toggle-time-icon');
+
+      if (fieldsBox) {
+        fieldsBox.classList.toggle('hidden', !state.eventTimeOpen);
+      }
+      if (icon) {
+        icon.textContent = state.eventTimeOpen ? '−' : '+';
+      }
+    }
+
+    /**
+     * 切換活動類型 (免費活動 / 付費活動)
+     */
+    function setEventFeeType(feeType) {
+      state.eventFeeType = feeType;
+      document.querySelectorAll('.event-fee-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-event-fee') === feeType;
+        btn.classList.toggle('bg-brand-orange', isSelected);
+        btn.classList.toggle('border-brand-orange', isSelected);
+        btn.classList.toggle('text-brand-black', isSelected);
+        btn.classList.toggle('font-black', isSelected);
+
+        btn.classList.toggle('bg-white/[0.06]', !isSelected);
+        btn.classList.toggle('border-white/20', !isSelected);
+        btn.classList.toggle('text-brand-warmWhite', !isSelected);
+        btn.classList.toggle('font-bold', !isSelected);
+      });
+    }
+
+    /**
+     * 頁尾捷徑：切換至「一起優化指南」，並自動帶入已輸入的店家或活動名稱
+     */
+    function switchToFeedbackWithPrefill(sourceType) {
+      let prefillName = '';
+      if (sourceType === 'store') {
+        prefillName = document.getElementById('store-name')?.value.trim() || '';
+      } else if (sourceType === 'event') {
+        prefillName = document.getElementById('event-name')?.value.trim() || '';
+      }
+
+      navigateTo('feedback');
+
+      const feedbackTextarea = document.getElementById('feedback-content');
+      if (feedbackTextarea && prefillName) {
+        const label = sourceType === 'store' ? '店家' : '活動';
+        const prefixText = `想更新「${prefillName}」（${label}）的資料：\n`;
+        if (!feedbackTextarea.value.includes(prefillName)) {
+          feedbackTextarea.value = prefixText + feedbackTextarea.value;
+        }
+        feedbackTextarea.focus();
+      }
+    }
+
+    /**
+     * 取得指定表單內的聯絡欄資料（暱稱與聯絡電話為選填）
+     */
+    function validateAndGetContactValues(formElement) {
+      const nicknameInput = formElement.querySelector('[data-field="nickname"]');
+      const phoneInput = formElement.querySelector('[data-field="contactPhone"]');
+
+      const nickname = nicknameInput?.value.trim() || '';
+      const contactPhone = phoneInput?.value.trim() || '';
+
+      return { isContactValid: true, nickname, contactPhone };
+    }
+
+    /**
+     * 產生投稿編號與時間戳記
+     */
+    function generateSubmissionMeta(prefix) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const dateStr = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+      const randomNum = Math.floor(100 + Math.random() * 900);
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+      return {
+        submissionId: `${prefix}-${dateStr}-${randomNum}`,
+        submittedAt: timestamp,
+        status: '待審核'
+      };
+    }
+
+    /**
+     * 綁定三條表單的驗證與送出流程
+     */
+    function setupFormSubmissions() {
+      // 1. 路徑 A：新增店家資訊
+      document.getElementById('form-store')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+
+        const storeName = document.getElementById('store-name').value.trim();
+        const storeHours = document.getElementById('store-hours').value.trim();
+        const storeDesc = document.getElementById('store-desc').value.trim();
+        const storeMap = document.getElementById('store-map').value.trim();
+        const hasPhoto = Boolean(state.storePhotoBase64);
+
+        let isValid = true;
+        toggleFieldError('err-store-name', !storeName); if (!storeName) isValid = false;
+        toggleFieldError('err-store-hours', !storeHours); if (!storeHours) isValid = false;
+        toggleFieldError('err-store-photo', !hasPhoto); if (!hasPhoto) isValid = false;
+        toggleFieldError('err-store-desc', !storeDesc); if (!storeDesc) isValid = false;
+
+        const isValidUrl = /^https?:\/\/.+/i.test(storeMap);
+        toggleFieldError('err-store-map', !isValidUrl); if (!isValidUrl) isValid = false;
+
+        const contact = validateAndGetContactValues(form);
+        if (!contact.isContactValid) isValid = false;
+
+        if (!isValid) {
+          showToast('請完整填寫所有必填欄位並上傳照片');
+          return;
+        }
+
+        const meta = generateSubmissionMeta('ST');
+
+        const payload = {
+          targetSheet: CONFIG.SHEET_NAMES.store,
+          ...meta,
+          storeName,
+          storeHours,
+          storeDesc,
+          storeMapUrl: storeMap,
+          photoFileName: state.storePhotoFile?.name || 'store_photo.jpg',
+          photoBase64: state.storePhotoBase64,
+          nickname: contact.nickname,
+          contactPhone: contact.contactPhone
+        };
+
+        await executeSubmission('store', payload, 'btn-submit-store', '送出店家資訊', () => {
+          form.reset();
+          resetStorePhoto();
+          document.getElementById('store-desc-count').textContent = '0／60';
+        });
+      });
+
+      // 2. 路徑 B：新增活動
+      document.getElementById('form-event')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+
+        const eventName = document.getElementById('event-name').value.trim();
+        const eventLocation = document.getElementById('event-location').value.trim();
+        const eventDesc = document.getElementById('event-desc').value.trim();
+        const eventSignup = document.getElementById('event-signup').value.trim();
+
+        let isValid = true;
+        toggleFieldError('err-event-name', !eventName); if (!eventName) isValid = false;
+        toggleFieldError('err-event-location', !eventLocation); if (!eventLocation) isValid = false;
+        toggleFieldError('err-event-desc', !eventDesc); if (!eventDesc) isValid = false;
+        toggleFieldError('err-event-signup', !eventSignup); if (!eventSignup) isValid = false;
+
+        let startDate = '';
+        let endDate = '';
+        let repeatRule = '';
+
+        if (state.eventDateMode === 'single') {
+          const singleDate = document.getElementById('event-single-date').value;
+          if (!singleDate) {
+            toggleFieldError('err-event-date', true);
+            isValid = false;
+          } else {
+            toggleFieldError('err-event-date', false);
+            startDate = singleDate;
+            endDate = singleDate;
+          }
+        } else if (state.eventDateMode === 'multi') {
+          const sDate = document.getElementById('event-start-date').value;
+          const eDate = document.getElementById('event-end-date').value;
+          if (!sDate || !eDate || eDate < sDate) {
+            toggleFieldError('err-event-date', true);
+            isValid = false;
+          } else {
+            toggleFieldError('err-event-date', false);
+            startDate = sDate;
+            endDate = eDate;
+          }
+        } else if (state.eventDateMode === 'recurring') {
+          const fDate = document.getElementById('event-first-date').value;
+          const rule = document.getElementById('event-repeat-rule').value.trim();
+          const uDate = document.getElementById('event-until-date').value;
+          if (!fDate || !rule) {
+            toggleFieldError('err-event-date', true);
+            isValid = false;
+          } else {
+            toggleFieldError('err-event-date', false);
+            startDate = fDate;
+            endDate = uDate || '';
+            repeatRule = rule;
+          }
+        }
+
+        const contact = validateAndGetContactValues(form);
+        if (!contact.isContactValid) isValid = false;
+
+        if (!isValid) {
+          showToast('請完整填寫所有必填欄位與活動日期');
+          return;
+        }
+
+        const startTime = state.eventTimeOpen ? document.getElementById('event-start-time').value : '';
+        const endTime = state.eventTimeOpen ? document.getElementById('event-end-time').value : '';
+        const meta = generateSubmissionMeta('EV');
+
+        const payload = {
+          targetSheet: CONFIG.SHEET_NAMES.event,
+          ...meta,
+          eventName,
+          dateMode: state.eventDateMode,
+          startDate,
+          endDate,
+          repeatRule,
+          startTime,
+          endTime,
+          eventLocation,
+          eventDesc,
+          eventFeeType: state.eventFeeType,
+          eventSignupMethod: eventSignup,
+          photoFileName: state.eventPhotoFile?.name || '',
+          photoBase64: state.eventPhotoBase64 || '',
+          nickname: contact.nickname,
+          contactPhone: contact.contactPhone
+        };
+
+        await executeSubmission('event', payload, 'btn-submit-event', '送出活動', () => {
+          form.reset();
+          resetEventPhoto();
+          setEventDateMode('single');
+          setEventFeeType('免費活動');
+          document.getElementById('event-desc-count').textContent = '0／60';
+        });
+      });
+
+      // 3. 路徑 C：一起優化指南
+      document.getElementById('form-feedback')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+
+        const feedbackContent = document.getElementById('feedback-content').value.trim();
+        let isValid = true;
+
+        if (!feedbackContent) {
+          toggleFieldError('err-feedback-content', true);
+          isValid = false;
+        } else {
+          toggleFieldError('err-feedback-content', false);
+        }
+
+        const contact = validateAndGetContactValues(form);
+        if (!contact.isContactValid) isValid = false;
+
+        if (!isValid) {
+          showToast('請完整填寫所有必填欄位');
+          return;
+        }
+
+        const meta = generateSubmissionMeta('FB');
+
+        const payload = {
+          targetSheet: CONFIG.SHEET_NAMES.feedback,
+          ...meta,
+          feedbackContent,
+          photoFileName: state.feedbackPhotoFile?.name || '',
+          photoBase64: state.feedbackPhotoBase64 || '',
+          nickname: contact.nickname,
+          contactPhone: contact.contactPhone
+        };
+
+        await executeSubmission('feedback', payload, 'btn-submit-feedback', '送出建議', () => {
+          form.reset();
+          resetFeedbackPhoto();
+        });
+      });
+    }
+
+    /**
+     * 執行表單送出：支援正式 Google Apps Script 寫入與跨網域容錯
+     */
+    async function executeSubmission(pathType, payload, buttonId, defaultBtnText, onSuccessReset) {
+      const btn = document.getElementById(buttonId);
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-brand-black border-t-transparent rounded-full animate-spin"></span><span>傳送資料中...</span>`;
+      }
+
+      const attemptRequest = async () => {
+        try {
+          if (CONFIG.GOOGLE_SCRIPT_URL && CONFIG.GOOGLE_SCRIPT_URL.trim() !== '') {
+            try {
+              const response = await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+              });
+
+              if (!response.ok) {
+                throw new Error(`伺服器回應異常 (${response.status})`);
+              }
+              const textResult = await response.text();
+              let result = {};
+              try {
+                result = JSON.parse(textResult);
+              } catch (_) {}
+              if (result && result.status === 'error') {
+                throw new Error(result.message || '資料寫入失敗');
+              }
+            } catch (fetchErr) {
+              // 若 Google 302 轉址被瀏覽器 CORS 政策阻擋讀取回應，改用 no-cors 確保資料寫入
+              if (fetchErr instanceof TypeError && fetchErr.message.includes('Failed to fetch')) {
+                await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+                  method: 'POST',
+                  mode: 'no-cors',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify(payload)
+                });
+              } else {
+                throw fetchErr;
+              }
+            }
+          } else {
+            await new Promise(resolve => setTimeout(resolve, 650));
+          }
+
+          onSuccessReset();
+          state.lastSubmissionId = payload.submissionId;
+          saveLocalSubmissionRecord(pathType, payload);
+          renderSuccessView(pathType, payload.submissionId);
+        } catch (error) {
+          state.lastFailedSubmitHandler = attemptRequest;
+          const detailEl = document.getElementById('retry-error-detail');
+          if (detailEl) {
+            detailEl.textContent = `錯誤訊息：${error.message}。別擔心，你填寫的所有資料與照片都完整保留在畫面上。`;
+          }
+          document.getElementById('retry-modal')?.classList.remove('hidden');
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = `<span>${defaultBtnText}</span>`;
+          }
+        }
+      };
+
+      const retryBtn = document.getElementById('btn-retry-submit');
+      if (retryBtn) {
+        retryBtn.onclick = () => {
+          closeRetryModal();
+          if (state.lastFailedSubmitHandler) state.lastFailedSubmitHandler();
+        };
+      }
+
+      await attemptRequest();
+    }
+
+    /**
+     * 渲染送出成功畫面文案
+     */
+    function renderSuccessView(pathType, submissionId) {
+      const titles = {
+        store: '收到你分享的店家了！',
+        event: '收到你分享的活動了！',
+        feedback: '收到你的回報與建議了！'
+      };
+      const subtitles = {
+        store: '我們會確認資料，再整理進光復生活指南。',
+        event: '團隊確認活動細節後，就會更新到指南活動行事曆。',
+        feedback: '感謝你和我們一起讓光復生活指南變得更好用！'
+      };
+
+      const idEl = document.getElementById('success-submission-id');
+      const titleEl = document.getElementById('success-title');
+      const subEl = document.getElementById('success-subtitle');
+
+      if (idEl) idEl.textContent = submissionId;
+      if (titleEl) titleEl.textContent = titles[pathType] || '收到你的投稿了！';
+      if (subEl) subEl.textContent = subtitles[pathType] || '感謝你的共創參與！';
+
+      navigateTo('success');
+    }
+
+    /**
+     * 重設店家照片預覽狀態
+     */
+    function resetStorePhoto() {
+      state.storePhotoFile = null;
+      state.storePhotoBase64 = '';
+      const input = document.getElementById('store-photo-input');
+      if (input) input.value = '';
+      document.getElementById('photo-preview-box')?.classList.add('hidden');
+      document.getElementById('photo-upload-box')?.classList.remove('hidden');
+    }
+
+    /**
+     * 重設活動照片預覽狀態
+     */
+    function resetEventPhoto() {
+      state.eventPhotoFile = null;
+      state.eventPhotoBase64 = '';
+      const input = document.getElementById('event-photo-input');
+      if (input) input.value = '';
+      document.getElementById('event-photo-preview-box')?.classList.add('hidden');
+      document.getElementById('event-photo-upload-box')?.classList.remove('hidden');
+    }
+
+    /**
+     * 重設優化指南圖片預覽狀態
+     */
+    function resetFeedbackPhoto() {
+      state.feedbackPhotoFile = null;
+      state.feedbackPhotoBase64 = '';
+      const input = document.getElementById('feedback-photo-input');
+      if (input) input.value = '';
+      document.getElementById('feedback-photo-preview-box')?.classList.add('hidden');
+      document.getElementById('feedback-photo-upload-box')?.classList.remove('hidden');
+    }
+
+    /**
+     * 顯示底部非阻塞式提示訊息
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      if (!banner || !msgEl) return;
+
+      msgEl.textContent = msg;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4000);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner')?.classList.add('hidden');
+    }
+
+    function closeRetryModal() {
+      document.getElementById('retry-modal')?.classList.add('hidden');
+    }
+
+    /**
+     * 複製投稿編號至剪貼簿（相容 iFrame 與手機瀏覽器）
+     */
+    async function copySubmissionId() {
+      const idText = document.getElementById('success-submission-id')?.textContent.trim() || state.lastSubmissionId;
+      if (!idText) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(idText);
+          showToast(`已複製投稿編號：${idText}`);
+          return;
+        }
+      } catch (_) {}
+
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = idText;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(`已複製投稿編號：${idText}`);
+      } catch (_) {
+        showToast(`投稿編號：${idText}（請長按文字複製或直接截圖）`);
+      }
+    }
+
+    /**
+     * 從成功畫面一鍵跳轉至查詢頁並自動填入剛剛的投稿編號
+     */
+    function goToStatusWithLastId() {
+      navigateTo('status');
+      const input = document.getElementById('status-query-input');
+      if (input && state.lastSubmissionId) {
+        input.value = state.lastSubmissionId;
+      }
+    }
+
+    /**
+     * 將本機剛送出的紀錄暫存至 localStorage（作為離線或預覽備援）
+     */
+    function saveLocalSubmissionRecord(pathType, payload) {
+      try {
+        const categoryMap = { store: '新增店家資訊', event: '新增活動', feedback: '優化指南' };
+        const titleMap = {
+          store: payload.storeName,
+          event: payload.eventName,
+          feedback: (payload.feedbackContent || '').slice(0, 28) + ((payload.feedbackContent || '').length > 28 ? '...' : '')
+        };
+        const existing = JSON.parse(localStorage.getItem('gf_submissions') || '[]');
+        existing.unshift({
+          submissionId: payload.submissionId,
+          submittedAt: payload.submittedAt,
+          category: categoryMap[pathType] || '共創投稿',
+          itemTitle: titleMap[pathType] || '共創內容',
+          status: payload.status || '待審核',
+          contactPhone: payload.contactPhone || ''
+        });
+        localStorage.setItem('gf_submissions', JSON.stringify(existing.slice(0, 30)));
+      } catch (_) {}
+    }
+
+    /**
+     * 綁定「查詢我的投稿進度」表單事件
+     */
+    function setupStatusQuery() {
+      const form = document.getElementById('form-status-query');
+      if (!form) return;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('status-query-input');
+        const rawQuery = input?.value.trim() || '';
+
+        if (!rawQuery) {
+          toggleFieldError('err-status-query', true);
+          showToast('請輸入投稿編號或聯絡電話');
+          return;
+        }
+        toggleFieldError('err-status-query', false);
+
+        const btn = document.getElementById('btn-query-status');
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-brand-black border-t-transparent rounded-full animate-spin"></span><span>查詢進度中...</span>`;
+        }
+
+        try {
+          let records = [];
+          if (CONFIG.GOOGLE_SCRIPT_URL && CONFIG.GOOGLE_SCRIPT_URL.trim() !== '') {
+            const url = `${CONFIG.GOOGLE_SCRIPT_URL}?action=query&q=${encodeURIComponent(rawQuery)}`;
+            const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+            if (!res.ok) throw new Error('無法連線至查詢伺服器');
+            const data = await res.json();
+            if (data.status === 'error') throw new Error(data.message || '查詢發生錯誤');
+            records = Array.isArray(data.records) ? data.records : [];
+          } else {
+            await new Promise(r => setTimeout(r, 400));
+            const local = JSON.parse(localStorage.getItem('gf_submissions') || '[]');
+            const normalized = rawQuery.replace(/[\s\-()]/g, '').toLowerCase();
+            records = local.filter(item =>
+              item.submissionId.replace(/[\s\-()]/g, '').toLowerCase() === normalized ||
+              (item.contactPhone && item.contactPhone.replace(/[\s\-()]/g, '').toLowerCase() === normalized)
+            );
+          }
+
+          renderStatusResults(records, rawQuery);
+        } catch (err) {
+          showToast(`查詢失敗：${err.message}`);
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = `<span>查詢審核進度</span>`;
+          }
+        }
+      });
+    }
+
+    /**
+     * 渲染審核進度查詢結果卡片
+     */
+    function renderStatusResults(records, queryText) {
+      const container = document.getElementById('status-results-container');
+      const countEl = document.getElementById('status-results-count');
+      const listEl = document.getElementById('status-results-list');
+      if (!container || !countEl || !listEl) return;
+
+      container.classList.remove('hidden');
+      countEl.textContent = `共 ${records.length} 筆`;
+
+      if (records.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-card bg-white/[0.04] border border-white/15 p-6 text-center space-y-2">
+            <p class="text-base font-black text-brand-warmWhite">找不到符合「${escapeHtml(queryText)}」的投稿紀錄</p>
+            <p class="text-xs text-brand-mutedGray leading-relaxed">
+              請確認投稿編號是否完整（例如 ST-20261208-001），或確認當時是否有留下相同的聯絡電話。
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = records.map(item => {
+        const statusText = item.status || '待審核';
+        const isDone = statusText.includes('已收錄') || statusText.includes('已更新') || statusText.includes('完成') || statusText.includes('通過');
+        const badgeClass = isDone
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+          : 'bg-brand-orange/20 text-brand-orange border-brand-orange/40';
+
+        return `
+          <div class="rounded-card bg-brand-card border border-white/15 p-4 sm:p-5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-white/10 text-brand-warmWhite">
+                ${escapeHtml(item.category || '共創投稿')}
+              </span>
+              <span class="text-xs font-black px-3 py-1 rounded-full border ${badgeClass}">
+                ${escapeHtml(statusText)}
+              </span>
+            </div>
+            <h3 class="text-lg font-black text-brand-warmWhite leading-snug">
+              ${escapeHtml(item.itemTitle || '（未命名項目）')}
+            </h3>
+            <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-brand-mutedGray border-t border-white/10">
+              <span class="font-mono">編號：${escapeHtml(item.submissionId || '')}</span>
+              <span>送出時間：${escapeHtml(item.submittedAt || '')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // 頁面載入後初始化所有元件與事件
+    document.addEventListener('DOMContentLoaded', () => {
+      mountSharedContactSlots();
+      setupInteractiveFields();
+      setupFormSubmissions();
+      setupStatusQuery();
+    });
+  </script>
+</body>
+</html>
